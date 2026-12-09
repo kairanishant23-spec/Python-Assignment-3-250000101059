@@ -1,0 +1,49 @@
+{% extends "base.html" %}
+
+{% block title %}Admin Login — Honeypot System{% endblock %}
+
+{% block content %}
+<div class="login-container">
+    <div class="login-card">
+        <div class="login-header">
+            <div class="login-icon">🔐</div>
+            <h2>Administrator Login</h2>
+            <p>Enter your credentials to access the monitoring dashboard.</p>
+        </div>
+
+        <form method="POST" action="{{ url_for('login') }}" class="login-form">
+            <div class="form-group">
+                <label for="username">Username</label>
+                <input
+                    type="text"
+                    id="username"
+                    name="username"
+                    placeholder="Enter username"
+                    required
+                    autocomplete="username"
+                >
+            </div>
+
+            <div class="form-group">
+                <label for="password">Password</label>
+                <input
+                    type="password"
+                    id="password"
+                    name="password"
+                    placeholder="Enter password"
+                    required
+                    autocomplete="current-password"
+                >
+            </div>
+
+            <button type="submit" class="btn btn-primary btn-full">
+                Log In
+            </button>
+        </form>
+
+        <div class="login-footer">
+            <p>Authorized personnel only. All access is monitored.</p>
+        </div>
+    </div>
+</div>
+{% endblock %}

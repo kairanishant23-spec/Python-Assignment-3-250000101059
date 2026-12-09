@@ -1,0 +1,43 @@
+{% extends "base.html" %}
+
+{% block title %}Welcome — Honeypot System{% endblock %}
+
+{% block content %}
+<div class="home-container">
+    <div class="home-hero">
+        <div class="hero-icon">🛡️</div>
+        <h1>Honeypot Monitoring System</h1>
+        <p class="hero-subtitle">
+            A web-based cybersecurity monitoring and attack-logging system
+            designed for controlled observation and event analysis.
+        </p>
+    </div>
+
+    <div class="home-cards">
+        <div class="info-card">
+            <div class="info-icon">🔍</div>
+            <h3>Monitor</h3>
+            <p>Observe interactions with decoy endpoints in real-time and collect structured event metadata.</p>
+        </div>
+
+        <div class="info-card">
+            <div class="info-icon">📝</div>
+            <h3>Log</h3>
+            <p>Automatically classify and store security events with timestamps, source details, and categories.</p>
+        </div>
+
+        <div class="info-card">
+            <div class="info-icon">📊</div>
+            <h3>Analyze</h3>
+            <p>Review collected data through a secure admin dashboard with filtering and summary views.</p>
+        </div>
+    </div>
+
+    <div class="home-status">
+        <div class="status-badge">
+            <span class="status-dot"></span>
+            System Active — Monitoring Enabled
+        </div>
+    </div>
+</div>
+{% endblock %}

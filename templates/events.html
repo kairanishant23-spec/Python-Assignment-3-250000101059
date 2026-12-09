@@ -1,0 +1,132 @@
+{% extends "base.html" %}
+
+{% block title %}Event Log — Honeypot System{% endblock %}
+
+{% block content %}
+<div class="events-container">
+
+    <div class="page-header">
+        <h1>📋 Event Log</h1>
+        <p class="page-subtitle">Complete list of captured security events</p>
+    </div>
+
+    <!-- Filter Bar -->
+    <div class="filter-bar">
+        <form method="GET" action="{{ url_for('events') }}" class="filter-form">
+            <div class="filter-group">
+                <label for="event_type">Category</label>
+                <select name="event_type" id="event_type">
+                    <option value="">All Categories</option>
+                    {% for cat in categories %}
+                        <option value="{{ cat }}" {% if current_filters.get('event_type') == cat %}selected{% endif %}>
+                            {{ cat }}
+                        </option>
+                    {% endfor %}
+                </select>
+            </div>
+
+            <div class="filter-group">
+                <label for="http_method">Method</label>
+                <select name="http_method" id="http_method">
+                    <option value="">All Methods</option>
+                    {% for m in methods %}
+                        <option value="{{ m }}" {% if current_filters.get('http_method') == m %}selected{% endif %}>
+                            {{ m }}
+                        </option>
+                    {% endfor %}
+                </select>
+            </div>
+
+            <div class="filter-group filter-search">
+                <label for="search">Search</label>
+                <input
+                    type="text"
+                    name="search"
+                    id="search"
+                    placeholder="Search IP, path, description..."
+                    value="{{ current_filters.get('search', '') }}"
+                >
+            </div>
+
+            <div class="filter-actions">
+                <button type="submit" class="btn btn-primary btn-sm">Apply Filters</button>
+                <a href="{{ url_for('events') }}" class="btn btn-secondary btn-sm">Clear</a>
+            </div>
+        </form>
+    </div>
+
+    <!-- Results Count -->
+    <div class="results-info results-bar">
+        <p>Showing <strong>{{ events | length }}</strong> event(s)
+            {% if current_filters %}
+                <span class="filter-active">— filters applied</span>
+            {% endif %}
+        </p>
+
+        {% if events %}
+        <form method="POST" action="{{ url_for('clear_events') }}" onsubmit="return confirm('Delete all recorded events? This cannot be undone.');">
+            <button type="submit" class="btn btn-danger btn-sm">Clear All Events</button>
+        </form>
+        {% endif %}
+    </div>
+
+    <!-- Events Table -->
+    {% if events %}
+    <div class="table-wrapper">
+        <table class="data-table" id="events-table">
+            <thead>
+                <tr>
+                    <th>ID</th>
+                    <th>Time (IST)</th>
+                    <th>Source IP</th>
+                    <th>Method</th>
+                    <th>Path</th>
+                    <th>User Agent</th>
+                    <th>Category</th>
+                    <th>Description</th>
+                    <th>Status</th>
+                    <th>Action</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for event in events %}
+                <tr>
+                    <td>{{ event['id'] }}</td>
+                    <td class="time-cell">{{ event['event_time'] }}</td>
+                    <td><code>{{ event['source_ip'] }}</code></td>
+                    <td>
+                        <span class="method-badge method-{{ event['http_method'] | lower }}">
+                            {{ event['http_method'] }}
+                        </span>
+                    </td>
+                    <td><code>{{ event['request_path'] }}</code></td>
+                    <td class="ua-cell" title="{{ event['user_agent'] }}">
+                        {{ event['user_agent'][:60] }}{% if event['user_agent'] | length > 60 %}...{% endif %}
+                    </td>
+                    <td>
+                        <span class="category-badge cat-{{ event['event_type'] | lower | replace(' ', '-') }}">
+                            {{ event['event_type'] }}
+                        </span>
+                    </td>
+                    <td class="desc-cell">{{ event['description'] }}</td>
+                    <td><span class="status-code">{{ event['status_code'] }}</span></td>
+                    <td>
+                        <form method="POST" action="{{ url_for('delete_single_event', event_id=event['id']) }}" onsubmit="return confirm('Delete event #{{ event['id'] }}?');">
+                            <button type="submit" class="btn btn-danger btn-xs">Delete</button>
+                        </form>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+    {% else %}
+    <div class="empty-state">
+        <div class="empty-icon">📭</div>
+        <p>No events found matching your filters.</p>
+        <a href="{{ url_for('events') }}" class="btn btn-secondary btn-sm">Clear Filters</a>
+    </div>
+    {% endif %}
+
+</div>
+{% endblock %}

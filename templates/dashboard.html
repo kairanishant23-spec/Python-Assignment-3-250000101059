@@ -1,0 +1,92 @@
+{% extends "base.html" %}
+
+{% block title %}Dashboard — Honeypot System{% endblock %}
+
+{% block content %}
+<div class="dashboard-container">
+
+    <div class="page-header">
+        <h1>📊 Security Dashboard</h1>
+        <p class="page-subtitle">Overview of honeypot activity and recent events</p>
+    </div>
+
+    <!-- Summary Cards -->
+    <div class="summary-cards">
+        <div class="summary-card card-total">
+            <div class="card-icon">📋</div>
+            <div class="card-info">
+                <h3>{{ total_events }}</h3>
+                <p>Total Events</p>
+            </div>
+        </div>
+
+        {% for row in category_counts %}
+        <div class="summary-card card-category">
+            <div class="card-icon">
+                {% if row['event_type'] == 'Route probe' %}🔍
+                {% elif row['event_type'] == 'Suspicious input' %}⚠️
+                {% elif row['event_type'] == 'Method anomaly' %}🔶
+                {% elif row['event_type'] == 'Bot/Scanner' %}🤖
+                {% else %}📌
+                {% endif %}
+            </div>
+            <div class="card-info">
+                <h3>{{ row['count'] }}</h3>
+                <p>{{ row['event_type'] }}</p>
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+
+    <!-- Recent Events Table -->
+    <div class="section-block">
+        <div class="section-header">
+            <h2>🕐 Recent Events</h2>
+            <a href="{{ url_for('events') }}" class="btn btn-secondary btn-sm">View All Events →</a>
+        </div>
+
+        {% if recent_events %}
+        <div class="table-wrapper">
+            <table class="data-table">
+                <thead>
+                    <tr>
+                        <th>ID</th>
+                        <th>Time (IST)</th>
+                        <th>Source IP</th>
+                        <th>Method</th>
+                        <th>Path</th>
+                        <th>Category</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for event in recent_events %}
+                    <tr>
+                        <td>{{ event['id'] }}</td>
+                        <td class="time-cell">{{ event['event_time'] }}</td>
+                        <td><code>{{ event['source_ip'] }}</code></td>
+                        <td>
+                            <span class="method-badge method-{{ event['http_method'] | lower }}">
+                                {{ event['http_method'] }}
+                            </span>
+                        </td>
+                        <td><code>{{ event['request_path'] }}</code></td>
+                        <td>
+                            <span class="category-badge cat-{{ event['event_type'] | lower | replace(' ', '-') }}">
+                                {{ event['event_type'] }}
+                            </span>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        {% else %}
+        <div class="empty-state">
+            <div class="empty-icon">📭</div>
+            <p>No events recorded yet. Waiting for activity on decoy endpoints...</p>
+        </div>
+        {% endif %}
+    </div>
+
+</div>
+{% endblock %}
